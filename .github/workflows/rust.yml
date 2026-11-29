@@ -43,7 +43,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Install cargo-machete
-      uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+      uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e
       with:
         tool: cargo-machete
     - name: Check for unused dependencies
@@ -169,7 +169,7 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libpq-dev default-libmysqlclient-dev
     - name: Install cargo-llvm-cov
-      uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+      uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e
       with:
         tool: cargo-llvm-cov
     - name: Collect coverage
