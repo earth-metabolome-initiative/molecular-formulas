@@ -24,6 +24,8 @@ The `from_str` target tests parsing consistency, round-trip serialization, and m
 
 The addition check requires exact doubled element counts when they fit in `u64` and a positive-overflow error otherwise.
 
+For each accepted `ChemicalFormula`, the target compares `element_count_vector::<u64>()` with separate counts in atomic-number order, including overflow errors.
+
 ```bash
 cargo +nightly fuzz run from_str
 ```

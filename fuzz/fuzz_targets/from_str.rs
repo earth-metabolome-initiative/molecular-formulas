@@ -166,6 +166,13 @@ type ChargeType = i8;
 /// Fuzz operations specific to ChemicalFormula (e.g. addition)
 fn fuzz_chemical_formula_ops(formula: &ChemicalFormula<CountType, ChargeType>) {
     let start_time = std::time::Instant::now();
+    let expected_counts = (1..=u8::from(Element::Og))
+        .map(|atomic_number| {
+            formula.count_of_element::<u64>(Element::try_from(atomic_number).unwrap())
+        })
+        .collect::<Result<Vec<_>, _>>();
+    assert_eq!(formula.element_count_vector::<u64>(), expected_counts, "{formula}");
+
     // Test Addition
     let doubled = formula.clone() + formula.clone();
 
