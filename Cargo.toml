@@ -88,6 +88,14 @@ name = "diesel_sqlite_validation"
 required-features = ["diesel-sqlite"]
 
 [[test]]
+name = "presence_sqlite"
+required-features = ["diesel-sqlite"]
+
+[[test]]
+name = "presence_postgres"
+required-features = ["diesel-postgres", "diesel/postgres"]
+
+[[test]]
 name = "diesel_postgres"
 required-features = ["diesel-postgres", "diesel/postgres"]
 
@@ -118,3 +126,8 @@ harness = false
 [[bench]]
 name = "composition_benchmark"
 harness = false
+
+[[bench]]
+name = "presence_search"
+harness = false
+required-features = ["diesel-sqlite", "diesel-postgres", "diesel/postgres"]

@@ -21,6 +21,7 @@ extern crate alloc;
 ))]
 mod diesel_sql;
 pub mod errors;
+pub mod formula_index;
 pub mod molecular_formula;
 pub(crate) mod molecular_tree;
 pub mod nodes;
