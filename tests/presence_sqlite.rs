@@ -7,7 +7,7 @@ use diesel::{
     prelude::*,
     sql_types::{Nullable, Text},
 };
-use molecular_formulas::sqlite::register;
+use molecular_formulas::sqlite::{mf_presence, register};
 
 mod presence;
 
@@ -65,11 +65,13 @@ fn searches_a_lookup_table_filled_by_triggers() {
 #[test]
 fn returns_a_json_array_and_null_for_missing_text() {
     let connection = &mut connection();
-    let mut keys = |expression| {
-        diesel::select(sql::<Nullable<Text>>(expression)).get_result::<Option<String>>(connection)
+    let mut keys = |formula: Option<&str>| {
+        diesel::select(mf_presence(formula)).get_result::<Option<String>>(connection)
     };
-    assert_eq!(keys("mf_presence('[13C]H4')").unwrap().as_deref(), Some("[100000,600000,600013]"));
-    assert_eq!(keys("mf_presence(NULL)").unwrap(), None);
-    assert_eq!(keys("mf_presence('·')").unwrap_err().to_string(), "The molecular tree is empty.");
-    assert!(keys("mf_presence(x'48324f')").is_err());
+    assert_eq!(keys(Some("[13C]H4")).unwrap().as_deref(), Some("[100000,600000,600013]"));
+    assert_eq!(keys(None).unwrap(), None);
+    assert_eq!(keys(Some("·")).unwrap_err().to_string(), "The molecular tree is empty.");
+    let blob = diesel::select(mf_presence(sql::<Nullable<Text>>("x'48324f'")))
+        .get_result::<Option<String>>(connection);
+    assert!(blob.is_err(), "{blob:?}");
 }

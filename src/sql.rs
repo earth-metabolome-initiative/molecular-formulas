@@ -18,5 +18,25 @@ extern "SQL" {
     /// Returns the [search keys](crate::formula_index::presence_keys) of a
     /// formula on PostgreSQL and SQL `NULL` for missing input. Malformed text
     /// raises a database error.
+    ///
+    /// A search repeats the indexed expression, `mf_presence(formula)`.
+    ///
+    /// ```rust
+    /// use diesel::{pg::Pg, prelude::*};
+    /// use molecular_formulas::{formula_index::element_key, prelude::Element, sql::mf_presence};
+    ///
+    /// diesel::table! {
+    ///     compounds (id) {
+    ///         id -> BigInt,
+    ///         formula -> Text,
+    ///     }
+    /// }
+    ///
+    /// let with_carbon = compounds::table
+    ///     .filter(mf_presence(compounds::formula.nullable()).contains(vec![element_key(Element::C)]))
+    ///     .select(compounds::id);
+    /// let statement = diesel::debug_query::<Pg, _>(&with_carbon).to_string();
+    /// assert!(statement.contains(r#"mf_presence("compounds"."formula") @> $1"#), "{statement}");
+    /// ```
     fn mf_presence(formula: Nullable<Text>) -> Nullable<Array<Integer>>;
 }

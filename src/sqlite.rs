@@ -20,7 +20,9 @@ use crate::{
 
 #[diesel::declare_sql_function]
 extern "SQL" {
-    /// Returns the search keys of a formula as a JSON array.
+    /// Returns the [search keys](crate::formula_index::presence_keys) of a
+    /// formula on SQLite, as a JSON array, and SQL `NULL` for missing input.
+    /// Malformed text raises a database error.
     fn mf_presence(formula: Nullable<Text>) -> Nullable<Text>;
 }
 

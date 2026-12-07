@@ -24,6 +24,7 @@ fn keys_agree_with_formula_queries() {
         "[18O][16O]",
         "D2O",
         "[235U]O2.[238U]O2",
+        "Cl·",
     ] {
         let formula: ChemicalFormula = text.parse().unwrap();
         let mut expected = Vec::new();
