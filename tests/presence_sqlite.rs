@@ -75,3 +75,27 @@ fn returns_a_json_array_and_null_for_missing_text() {
         .get_result::<Option<String>>(connection);
     assert!(blob.is_err(), "{blob:?}");
 }
+
+#[test]
+fn reports_a_formula_that_cannot_be_bound() {
+    #[derive(Debug, diesel::expression::AsExpression)]
+    #[diesel(sql_type = Text)]
+    struct FormulaBytes<'input>(&'input [u8]);
+
+    impl diesel::serialize::ToSql<Text, diesel::sqlite::Sqlite> for FormulaBytes<'_> {
+        fn to_sql<'bind>(
+            &'bind self,
+            output: &mut diesel::serialize::Output<'bind, '_, diesel::sqlite::Sqlite>,
+        ) -> diesel::serialize::Result {
+            output.set_value(std::str::from_utf8(self.0)?);
+            Ok(diesel::serialize::IsNull::No)
+        }
+    }
+
+    let error = diesel::select(mf_presence(Some(FormulaBytes(b"H\xffO"))))
+        .get_result::<Option<String>>(&mut connection())
+        .unwrap_err();
+    assert!(
+        matches!(error, diesel::result::Error::SerializationError(source) if source.is::<std::str::Utf8Error>())
+    );
+}
