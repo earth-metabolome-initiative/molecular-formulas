@@ -47,6 +47,19 @@ Enable `diesel-sqlite` and call `molecular_formulas::sqlite::register(&mut conne
 
 With `diesel-postgres` or `diesel-sqlite`, import `molecular_formulas::sql::must_be_molecular_formula` for typed queries. For a nullable text column, `samples::table.select(must_be_molecular_formula(samples::formula))` loads `Option<bool>` per row. For a non-nullable column, pass `samples::formula.nullable()`. A malformed formula aborts the query.
 
+### Find compounds by element or isotope
+
+`mf_presence(formula)` turns a formula into search keys for an index of your own. A formula carries `formula_index::element_key(element)` for each element it contains and `formula_index::isotope_key(isotope)` for each isotope it labels explicitly. A carbon search matches `CH4` and `[13C]H4`, a carbon-13 search matches only the second.
+
+On PostgreSQL the function returns `integer[]`, which a GIN expression index covers on any text column.
+
+```sql
+CREATE INDEX compounds_presence ON compounds USING gin (mf_presence(formula));
+SELECT id FROM compounds WHERE mf_presence(formula) @> ARRAY[600013];
+```
+
+With `diesel-postgres`, the same search is `compounds::table.filter(sql::mf_presence(compounds::formula.nullable()).contains(vec![isotope_key(carbon_13)]))`. On SQLite, `sqlite::register` adds the function and it returns the keys as a JSON array. Fill a lookup table of your own from `json_each(mf_presence(formula))`, for example in a trigger, and search it by key. [The benchmarks](https://github.com/earth-metabolome-initiative/molecular-formulas/blob/main/BENCHMARKS.md) compare both indexes with a full scan.
+
 ## Installation
 
 Add this to your `Cargo.toml`:
