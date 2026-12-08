@@ -58,7 +58,7 @@ CREATE INDEX compounds_presence ON compounds USING gin (mf_presence(formula));
 SELECT id FROM compounds WHERE mf_presence(formula) @> ARRAY[600013];
 ```
 
-With `diesel-postgres`, the same search is `compounds::table.filter(sql::mf_presence(compounds::formula.nullable()).contains(vec![isotope_key(carbon_13)]))`. On SQLite, `sqlite::register` adds the function and it returns the keys as a JSON array. Fill a lookup table of your own from `json_each(mf_presence(formula))`, for example in a trigger, and search it by key.
+With `diesel-postgres`, the same search is `compounds::table.filter(sql::mf_presence(compounds::formula.nullable()).contains(vec![isotope_key(carbon_13)]))`. On SQLite, `sqlite::register` adds the function and it returns the keys as a JSON array. Fill a lookup table of your own from `json_each(mf_presence(formula))`, for example in a trigger, and search it by key. [The benchmarks](https://github.com/earth-metabolome-initiative/molecular-formulas/blob/main/BENCHMARKS.md) compare both indexes with a full scan.
 
 ## Installation
 
