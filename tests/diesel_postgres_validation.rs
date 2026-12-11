@@ -7,6 +7,16 @@ use diesel::{
 };
 use molecular_formulas::sql::must_be_molecular_formula;
 
+/// Asserts that `result` is refused by the `CHECK` named `constraint`.
+fn assert_check_violation(result: QueryResult<usize>, constraint: &str) {
+    match result {
+        Err(Error::DatabaseError(DatabaseErrorKind::CheckViolation, information)) => {
+            assert_eq!(information.constraint_name(), Some(constraint));
+        }
+        other => panic!("expected a violation of {constraint}, got {other:?}"),
+    }
+}
+
 diesel::table! {
     /// Samples with a formula constraint.
     samples (identifier) {
@@ -27,7 +37,7 @@ fn validates_constrained_writes() {
             "CREATE EXTENSION IF NOT EXISTS molecular_formulas;
              CREATE TEMP TABLE samples (
                  identifier INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                 formula TEXT CHECK (must_be_molecular_formula(formula))
+                 formula TEXT CONSTRAINT samples_formula CHECK (must_be_molecular_formula(formula))
              )",
         )
         .unwrap();
@@ -46,17 +56,22 @@ fn validates_constrained_writes() {
             .execute(connection)
             .unwrap();
     }
-    for malformed in ["", "not a formula", "(OH", "C65536"] {
-        let result = diesel::insert_into(samples::table)
-            .values(samples::formula.eq(malformed))
-            .execute(connection);
-        assert!(matches!(result, Err(Error::DatabaseError(..))), "{malformed:?}: {result:?}");
+    for malformed in ["", "not a formula", "(OH", "C65536", "C6H12Ox"] {
+        let answer = diesel::select(must_be_molecular_formula(Some(malformed)))
+            .get_result::<Option<bool>>(connection)
+            .unwrap();
+        assert_eq!(answer, Some(false), "{malformed:?}");
+        assert_check_violation(
+            diesel::insert_into(samples::table)
+                .values(samples::formula.eq(malformed))
+                .execute(connection),
+            "samples_formula",
+        );
     }
-    let overflow = diesel::update(samples::table)
-        .set(samples::formula.eq("C65536"))
-        .execute(connection)
-        .unwrap_err();
-    assert!(overflow.to_string().to_lowercase().contains("overflow"), "{overflow}");
+    assert_check_violation(
+        diesel::update(samples::table).set(samples::formula.eq("C65536")).execute(connection),
+        "samples_formula",
+    );
 
     let rows = samples::table
         .order(samples::identifier)
@@ -64,10 +79,6 @@ fn validates_constrained_writes() {
         .load::<(Option<String>, Option<bool>)>(connection)
         .unwrap();
     assert_eq!(rows, formulas.map(|formula| (formula.map(String::from), formula.map(|_| true))));
-    let error = diesel::select(must_be_molecular_formula(Some("C65536")))
-        .get_result::<Option<bool>>(connection)
-        .unwrap_err();
-    assert!(error.to_string().to_lowercase().contains("overflow"), "{error}");
 
     connection
         .batch_execute(
