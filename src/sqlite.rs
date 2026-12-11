@@ -36,14 +36,13 @@ fn read_text<'value>(
     Ok(value.read_text())
 }
 
-/// Reports parser errors when Diesel writes the SQL result so callers see the
-/// cause.
+/// Answers whether the argument is `TEXT` that parses as a formula.
 #[derive(Debug, diesel::deserialize::FromSqlRow)]
-struct FormulaValidation(Result<(), ParserError>);
+struct FormulaValidation(bool);
 
 impl FromSql<Text, Sqlite> for FormulaValidation {
     fn from_sql(mut value: SqliteValue<'_, '_, '_>) -> deserialize::Result<Self> {
-        Ok(Self(validate_molecular_formula(read_text(&mut value)?)))
+        Ok(Self(read_text(&mut value).is_ok_and(|text| validate_molecular_formula(text).is_ok())))
     }
 }
 
@@ -52,8 +51,7 @@ impl ToSql<Bool, Sqlite> for FormulaValidation {
         &'borrow self,
         output: &mut Output<'borrow, '_, Sqlite>,
     ) -> serialize::Result {
-        self.0?;
-        <bool as ToSql<Bool, Sqlite>>::to_sql(&true, output)
+        <bool as ToSql<Bool, Sqlite>>::to_sql(&self.0, output)
     }
 }
 

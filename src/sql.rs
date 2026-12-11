@@ -7,8 +7,8 @@ use diesel::sql_types::{Bool, Nullable, Text};
 
 #[diesel::declare_sql_function]
 extern "SQL" {
-    /// Returns true for valid formula text and SQL `NULL` for missing input.
-    /// Malformed text raises a database error.
+    /// Returns `true` for valid formula text, `false` for any other value and
+    /// SQL `NULL` for missing input.
     fn must_be_molecular_formula(formula: Nullable<Text>) -> Nullable<Bool>;
 }
 
