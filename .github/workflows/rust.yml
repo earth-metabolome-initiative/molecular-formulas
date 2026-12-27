@@ -43,7 +43,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Install cargo-machete
-      uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+      uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b
       with:
         tool: cargo-machete
     - name: Check for unused dependencies
@@ -169,7 +169,7 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libpq-dev default-libmysqlclient-dev
     - name: Install cargo-llvm-cov
-      uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+      uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b
       with:
         tool: cargo-llvm-cov
     - name: Collect coverage
@@ -184,7 +184,7 @@ jobs:
         --test diesel_postgres --test diesel_mariadb --test diesel_mysql --lcov --output-path lcov.info -- --ignored
     - name: Upload coverage to Codecov
       if: github.ref_type != 'tag'
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         files: lcov.info
         token: ${{ secrets.CODECOV_TOKEN }}
